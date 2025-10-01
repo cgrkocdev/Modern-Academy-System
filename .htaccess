@@ -1,0 +1,44 @@
+RewriteEngine On
+
+# Admin paneli yönlendirmeleri
+RewriteRule ^admin/?$ admin/index.php [L]
+RewriteRule ^admin/dashboard/?$ admin/dashboard.php [L]
+RewriteRule ^admin/([a-zA-Z0-9_-]+)/?$ admin/$1.php [L]
+
+# Öğrenci paneli yönlendirmeleri
+RewriteRule ^student/?$ student/dashboard.php [L]
+RewriteRule ^student/([a-zA-Z0-9_-]+)/?$ student/$1.php [L]
+
+# Güvenlik önlemleri - inc klasörünü tamamen kapat
+RewriteRule ^inc/ - [F]
+
+# uploads içindeki PHP dosyalarını engelle
+<FilesMatch "^uploads/.*\.(php|php5|phtml)$">
+    Require all denied
+</FilesMatch>
+
+# Mevcut dosya/dizin yoksa index.php'ye yönlendir
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php [L]
+
+# Video dosyalarına izin ver
+<FilesMatch "\.(mp4|avi|mov|webm|wmv|flv)$">
+    Require all granted
+</FilesMatch>
+
+# Video dosyaları için uygun MIME tipleri
+AddType video/mp4 .mp4
+AddType video/avi .avi
+AddType video/quicktime .mov
+AddType video/webm .webm
+AddType video/x-ms-wmv .wmv
+AddType video/x-flv .flv
+
+# Önbellekleme ayarları (mod_expires aktif olmalı)
+<IfModule mod_expires.c>
+    ExpiresActive On
+    <FilesMatch "\.(mp4|avi|mov|webm)$">
+        ExpiresDefault "access plus 1 month"
+    </FilesMatch>
+</IfModule>
